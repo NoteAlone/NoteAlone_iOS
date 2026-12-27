@@ -1,0 +1,3 @@
+DEV_NAME = local
+#include? "Local.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.notealone.app.dev.$(DEV_NAME)
