@@ -80,12 +80,16 @@ View → ViewModel → UseCase → Repository(프로토콜)
 - 프로젝트 파일은 Xcode 27의 JSON 형식인 `project.xcproj`다. `project.pbxproj`를 찾거나 만들지 않는다. `NoteAlone/NoteAlone/`에 넣은 파일은 타깃에 자동으로 포함되므로 파일 추가 때문에 프로젝트 파일을 고칠 필요가 없다.
 
 ### 확인 방법
-테스트 타깃은 아직 없다. 빌드할 수 있는 환경이면 저장소 루트에서 실행한다.
+단위 테스트는 `NoteAlone/NoteAloneTests/`에 Swift Testing으로 쓴다. 빌드할 수 있는 환경이면 저장소 루트에서 실행한다.
 
 ```bash
 xcodebuild -project NoteAlone/NoteAlone.xcodeproj -scheme NoteAlone \
   -configuration Debug -destination 'generic/platform=iOS Simulator' \
   CODE_SIGNING_ALLOWED=NO build
+
+# 단위 테스트. 시뮬레이터 이름은 설치된 것으로 바꾼다.
+xcodebuild -project NoteAlone/NoteAlone.xcodeproj -scheme NoteAlone \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
 ```
 
 실행하지 못했다면 "빌드로 확인하지 않았다"고 말한다. 화면 동작은 개발자가 확인할 순서를 알려 준다.
