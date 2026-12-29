@@ -1,0 +1,14 @@
+--min-version 0.64.8
+--swift-version 6.4
+--language-mode 5
+
+--indent 4
+--max-width 120
+--wrap-arguments before-first
+--wrap-parameters before-first
+
+# 아직 쓰지 않은 매개변수 이름이 _로 바뀌지 않게 한다.
+--strip-unused-args closure-only
+
+--enable isEmpty
+--enable preferFinalClasses

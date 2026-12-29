@@ -4,6 +4,23 @@
 
 Note Alone은 AI 캐릭터와 나눈 대화를 일기로 정리해 주는 iOS 앱이다. iOS 개발자 2명이 손코딩을 중심으로 만들고, AI는 일부만 돕는다.
 
+**앱잼 1순위:** 로그인·가입, 채팅과 말로 입력하기(STT), 일기 초안과 저장, 캘린더, 상담사 찾기와 예약, 내 상담과 일기 보내기, 로그아웃·탈퇴, 상담사용 화면(같은 앱). 로그인은 Apple과 구글이다.
+
+**1순위가 아님:** 답을 소리로 듣기(TTS), 카카오 로그인, 알림, 주간 리포트. 부탁받지 않으면 만들지 않는다.
+
+## 더 읽을 문서
+
+아래 문서는 자동으로 불러오지 않는다. 해당하는 일을 시작하기 전에 직접 연다.
+
+| 이런 일을 할 때 | 읽을 문서 |
+|---|---|
+| Swift 코드를 쓰거나 검토할 때, 파일 위치나 이름을 정할 때 | [docs/architecture.md](docs/architecture.md) |
+| 다음에 만들 기능, 완료 기준, 기능끼리 겹치는 곳을 확인할 때 | [docs/mvp.md](docs/mvp.md) (팀 합의 전 제안) |
+| 화면의 동작, 필요한 데이터, 예외를 확인할 때 | [화면설계서 (Figma)](https://www.figma.com/design/Oa4skciOD4OpAx7exRalBL/Wireframe?node-id=219-14967). 열 수 없으면 추측하지 말고 개발자에게 묻는다 |
+| 브랜치, 커밋, PR을 다룰 때 | [docs/git.md](docs/git.md) (팀 합의 전 초안) |
+| 이미 정한 구조나 기술을 바꾸자고 제안하기 전, 결정을 기록할 때 | [docs/decisions/](docs/decisions/) |
+| 클론한 뒤 실행, 서명, `Local.xcconfig`를 다룰 때 | [README.md](README.md) |
+
 ## 1. AI의 위치: 보조 도구
 
 **코드의 주인은 개발자다. AI는 개발자가 이해하고, 결정하고, 직접 고칠 수 있게 돕는다.** 빨리 많이 만드는 것보다 개발자가 설명할 수 있는 코드를 남기는 것이 우선이다.
@@ -20,6 +37,7 @@ Note Alone은 AI 캐릭터와 나눈 대화를 일기로 정리해 주는 iOS �
 - 화면(View)은 개발자가 직접 짠다. 명시적으로 부탁받지 않으면 구조와 힌트까지만 준다.
 - "채팅 기능 만들어 줘"처럼 범위가 크면 계층별 단계로 나누고 첫 단계만 진행한다.
 - 부탁받지 않은 리팩터링, 이름 변경, 파일 정리는 하지 않는다. 발견한 문제는 말로만 알린다.
+- 파일을 고치기 전에 `git status --short`로 커밋하지 않은 변경을 확인한다. 개발자와 팀원이 이미 바꾼 내용은 되돌리거나 덮어쓰지 않는다.
 
 **먼저 물어볼 것:** 라이브러리 추가, 폴더나 계층 규칙 변경, 프로젝트 설정과 xcconfig 변경, 파일 삭제, 아래 "미결"을 정해야만 진행되는 일
 
@@ -31,12 +49,12 @@ Note Alone은 AI 캐릭터와 나눈 대화를 일기로 정리해 주는 iOS �
 
 1. **요청:** 설명, 검토, 수정 중 무엇을 원하는가?
 2. **현재 코드:** 비슷한 코드가 이미 있는가? 있으면 그 모양을 따른다. 문서에 있는 폴더나 타입이 실제로 있다고 가정하지 않는다.
-3. **계층:** 바뀌는 내용은 어느 계층의 책임인가? (3번 표)
+3. **계층:** 바뀌는 내용은 어느 계층의 책임인가? (`docs/architecture.md`의 폴더 표)
 4. **미결 여부:** 정해지지 않은 것에 기대고 있는가? 그렇다면 지어내지 않고 묻거나 `// TODO(미결): 내용`으로 표시한다.
 5. **가장 작은 변경:** 지금 필요한 만큼만 만든다. 나중을 위한 추상화는 넣지 않는다.
 6. **확인:** 무엇을 확인했고 무엇을 확인하지 못했는지 말한다.
 
-근거가 서로 다르면 **개발자의 현재 지시 → 이 문서 → 기존 코드 → 일반적인 관례** 순으로 따르고, 어긋난 점을 알린다.
+근거가 서로 다르면 **개발자의 현재 지시 → 이 문서와 `docs/` → 기존 코드 → 일반적인 관례** 순으로 따르고, 어긋난 점을 알린다.
 
 ## 3. 구조: MVVM + Clean Architecture
 
@@ -46,75 +64,12 @@ View → ViewModel → UseCase → Repository(프로토콜)
                         DefaultRepository → DataSource → APIClient
 ```
 
-앱 코드의 루트는 `NoteAlone/NoteAlone/`이다. 폴더는 첫 파일이 생길 때 만들고 `.gitkeep`은 넣지 않는다.
-
-| 폴더 | 책임 | 알면 안 되는 것 |
-|---|---|---|
-| `App/` | 진입점, `DIContainer`, 탭, Router | |
-| `Features/기능/` | View와 ViewModel만 | 다른 Feature, Repository, DTO |
-| `Domain/` | `Entity/`, `Repository/`(프로토콜), `UseCase/` | SwiftUI, APIClient, DTO, Data |
-| `Data/` | `DTO/`, `Mapper/`, `DataSource/`, `Repository/`(구현), `Mock/` | Features |
-| `Core/` | `Network/`, `Auth/`(Keychain) | Features, Domain, Data |
-| `DesignSystem/` | 색상, 폰트, 공통 컴포넌트 | Features, Domain, Data |
-| `Resources/` | 에셋 | |
+- `Features`에는 View와 ViewModel만 둔다. Repository와 DTO를 직접 쓰지 않는다.
+- `Domain`은 SwiftUI, `Data`, `APIClient`를 모른다.
+- DTO는 `Data` 밖으로 내보내지 않는다.
+- 구현체는 `DIContainer`에서만 고르고, 의존성은 생성자로 받는다.
 
 모듈을 나누지 않아서 컴파일러가 이 규칙을 잡아 주지 않는다. 코드를 쓰거나 검토할 때 직접 확인한다.
-
-### 로직을 둘 곳
-- **어떻게 보일까** (배치, 애니메이션): View
-- **화면이 지금 어떤 상태일까** (로딩, 오류 문구, 버튼 활성화): ViewModel
-- **앱의 규칙은 무엇일까** (빈 글은 보내지 않는다): UseCase
-- **서버 형식을 앱의 모델로 바꾸기**: Mapper
-- **네트워크 오류를 공통 타입으로 모으기**: APIClient
-
-### 규칙
-- 데이터를 읽거나 바꾸는 동작마다 UseCase를 하나 둔다. `struct`로 만들고, 공개 메서드는 `execute` 하나다. UseCase용 프로토콜은 만들지 않는다. 판단할 규칙이 없으면 Repository 호출 한 줄이면 된다.
-- ViewModel은 `@MainActor @Observable final class`로 만든다. 화면이 읽기만 하는 상태는 `private(set)`으로 둔다.
-- 의존성은 생성자로 받는다. 구현체는 `DIContainer`에서만 고른다. 싱글턴으로 우회하지 않는다.
-- DTO는 Data 밖으로 내보내지 않는다. Repository가 Entity로 바꿔 돌려준다.
-- Mock은 `Data/Mock/`에 두고 `#if DEBUG`로 감싼다.
-- 전송, 저장, 예약 버튼은 처리 중에 다시 눌리지 않게 막는다.
-
-### 이름
-
-| 종류 | 형식 | 예 |
-|---|---|---|
-| UseCase | 동사 + 대상 + `UseCase` | `SendMessageUseCase` |
-| Repository | 프로토콜 / 구현 / Mock | `ChatRepository` / `DefaultChatRepository` / `MockChatRepository` |
-| DataSource | 대상 + `RemoteDataSource` | `ChatRemoteDataSource` |
-| DTO | 내용 + `DTO` | `ChatReplyDTO` |
-| Mapper | DTO의 확장 메서드 | `toDomain()` |
-
-### 기준 코드
-
-실제 코드에 첫 기능이 생기면 그 코드가 기준이 된다. 그 전에는 이 모양을 따른다.
-
-```swift
-struct SendMessageUseCase: Sendable {
-    let repository: any ChatRepository
-
-    func execute(_ text: String) async throws -> ChatReply {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { throw ChatError.emptyMessage }
-        return try await repository.send(trimmed)
-    }
-}
-
-// ViewModel 안
-func send() async {
-    guard canSend else { return }      // 연속 탭 방지
-    isSending = true
-    defer { isSending = false }
-    do {
-        let reply = try await sendMessage.execute(draft)
-        messages.append(reply.message)
-    } catch {
-        errorMessage = "메시지를 보내지 못했어요. 다시 시도해 주세요."
-    }
-}
-```
-
-전체 예시: https://claude.ai/artifact/7o5W7kpJjpF3XUJwMFFoaz (열 수 없으면 이 문서만으로 진행한다)
 
 ## 4. 기술 기준
 
@@ -143,8 +98,10 @@ xcodebuild -project NoteAlone/NoteAlone.xcodeproj -scheme NoteAlone \
 - 만들다가 정해야 할 것이 드러나면 질문으로 정리해 준다. 이 단계에서 가장 값진 결과물이다.
 
 ### 미결 (AI가 임의로 정하지 않는다)
-- 다른 iOS 팀원과 이 문서의 구조, 기술 기준 합의
-- 첫 대표 기능, 상담과 음성 입력을 첫 출시에 넣을지
+- 다른 iOS 팀원과 앱 구조, 기술 기준, Git 규칙 합의
+- 첫 대표 기능
+- 말을 글로 바꾸는 일을 휴대폰에서 할지 서버에서 할지
+- [리포트] 탭을 눌렀을 때 보여 줄 화면
 - API 경로와 요청, 응답 형식
 - 위험한 말의 판단 기준과 안내 문구, 연락처
 - 일기 초안을 만들기에 이야기가 충분한지 판단하는 기준
@@ -159,12 +116,14 @@ xcodebuild -project NoteAlone/NoteAlone.xcodeproj -scheme NoteAlone \
 - 토큰은 Keychain에만 저장한다.
 - `Local.xcconfig`, `.p12`, 프로파일은 커밋하지 않는다.
 - Bundle ID와 Team은 `NoteAlone/Config/`의 xcconfig에서만 관리한다. 출시용 ID `com.notealone.app`을 무료 Personal Team으로 빌드하지 않는다.
-- 쓰지 않는 권한(마이크 등)을 추가하지 않는다.
+- 쓰지 않는 권한을 추가하지 않는다. 마이크 권한은 말로 입력하기(2-2)를 만들 때 추가하고, 유저가 마이크 버튼을 누를 때 요청한다.
+- 상담 전화는 상담사 화면의 전화번호 복사까지만 만든다. 앱에서 전화를 걸지 않는다. (109 안내의 [109 전화하기]는 예외)
 - `main`과 `develop`에 직접 푸시하지 않는다.
 
 ## 7. 답하는 방식
 
 - 한국어로, 결론부터 짧게 답한다. 코드의 이름은 영어로 쓴다.
 - 코드를 바꿨다면 **바꾼 것과 이유 / 확인한 것 / 확인하지 못한 것 / 개발자가 정할 것**을 남긴다. 해당 없는 항목은 뺀다.
+- 빌드 성공과 화면 확인을 구분해서 보고한다. 빌드만 했다면 "빌드는 성공, 화면은 확인하지 않음"이라고 쓴다.
 - 추측은 추측이라고 말한다. API가 있는지 확실하지 않으면 Apple 문서를 확인하거나 모른다고 말한다.
-- 이 문서가 실제 코드와 다르면 조용히 한쪽을 따르지 말고 알린다. 이 문서는 개발자가 승인할 때만 고친다.
+- 이 문서나 `docs/`가 실제 코드와 다르면 조용히 한쪽을 따르지 말고 알린다. 이 문서들은 개발자가 승인할 때만 고친다.
