@@ -24,7 +24,7 @@ reviews:
   pre_merge_checks:
     title:
       mode: "warning"
-      requirements: "'[유형/NAL-화면번호] #이슈번호 한글 설명' 형식으로 쓴다. 관련된 화면이 없으면 '[유형] #이슈번호 한글 설명'으로 쓴다. 유형은 FEAT, FIX, DESIGN, REFACTOR, TEST, DOCS, SETTING 중 하나다. 예: [FEAT/NAL-3-2] #12 쓰던 일기 자동 저장, [SETTING] #13 .gitignore 보강. develop과 main을 서로 합치는 PR에는 적용하지 않는다."
+      requirements: "'[유형/NAL-화면번호] #이슈번호 한글 설명' 형식으로 쓴다. 관련된 화면이 없으면 '[유형] #이슈번호 한글 설명'으로 쓴다. 유형은 FEAT, FIX, DESIGN, REFACTOR, TEST, DOCS, SETTING, CHORE 중 하나다. 예: [FEAT/NAL-3-2] #12 쓰던 일기 자동 저장, [SETTING] #13 .gitignore 보강. develop과 main을 서로 합치는 PR에는 적용하지 않는다."
 
   # SwiftLint는 팀에서 쓰지 않는다. 기본 규칙이 SwiftFormat 결과와 부딪히지 않게 끈다.
   tools:
