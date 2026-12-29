@@ -1,7 +1,7 @@
 name: 🐛 버그
 description: 앱이 기대와 다르게 움직일 때
 title: "[FIX/NAL-] "
-labels: ["bug"]
+labels: ["⚒️ FIX"]
 body:
   - type: markdown
     attributes:

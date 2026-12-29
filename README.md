@@ -55,7 +55,7 @@ security find-certificate -c "Apple Development" -p | openssl x509 -noout -subje
 
 iPhone에서 처음 실행할 때는 기기 설정에서 개발자 모드를 켜야 합니다.
 
-## 코드 포맷 (팀 합의 전 초안)
+## 코드 포맷
 
 들여쓰기와 줄바꿈은 [SwiftFormat](https://github.com/nicklockwood/SwiftFormat) 0.64.8 이상으로 맞춥니다. 설정은 `.swiftformat`에 있습니다.
 
@@ -64,7 +64,7 @@ brew install swiftformat   # 처음 한 번. 버전이 낮으면 brew upgrade sw
 swiftformat .              # 커밋하기 전에 저장소 루트에서 실행
 ```
 
-파일을 바꾸지 않고 확인만 하려면 `swiftformat . --lint`를 실행합니다.
+파일을 바꾸지 않고 확인만 하려면 `swiftformat . --lint`를 실행합니다. import 순서는 고쳐 주지 않으므로 [코드 규칙](docs/code-convention.md)에 맞춰 직접 정리합니다.
 
 ## 주의할 점
 
@@ -77,7 +77,8 @@ swiftformat .              # 커밋하기 전에 저장소 루트에서 실행
 | 문서 | 내용 |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | 폴더별 책임, 이름 규칙, 기준 코드 |
+| [docs/code-convention.md](docs/code-convention.md) | Swift 코드 규칙과 테스트 규칙 |
 | [docs/mvp.md](docs/mvp.md) | 1순위 기능의 구현 순서와 완료 기준 (팀 합의 전 제안) |
-| [docs/git.md](docs/git.md) | 브랜치, 커밋, PR 규칙 (팀 합의 전 초안) |
+| [docs/git.md](docs/git.md) | 브랜치, 커밋, PR 규칙 |
 | [docs/decisions/](docs/decisions/) | 중요한 결정과 그 이유 |
 | [AGENTS.md](AGENTS.md) | AI 도구가 따르는 기준 |

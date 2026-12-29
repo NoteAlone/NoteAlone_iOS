@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 #
-# 코드래빗 리뷰 설정 (팀 합의 전 초안)
-# 구조 규칙의 원본은 docs/architecture.md와 AGENTS.md다. 그 문서를 고치면 여기도 함께 맞춘다.
+# 코드래빗 리뷰 설정
+# 규칙의 원본은 docs/architecture.md, docs/code-convention.md, AGENTS.md다. 그 문서를 고치면 여기도 함께 맞춘다.
 
 language: "ko-KR"
 
@@ -24,9 +24,9 @@ reviews:
   pre_merge_checks:
     title:
       mode: "warning"
-      requirements: "'[유형/NAL-화면번호] #이슈번호 한글 설명' 형식으로 쓴다. 관련된 화면이 없으면 '[유형] #이슈번호 한글 설명'으로 쓴다. 유형은 FEAT, FIX, DESIGN, REFACTOR, TEST, DOCS, SETTING, CHORE 중 하나다. 예: [FEAT/NAL-3-2] #12 쓰던 일기 자동 저장, [SETTING] #13 .gitignore 보강. develop과 main을 서로 합치는 PR에는 적용하지 않는다."
+      requirements: "'[유형/NAL-화면번호] #이슈번호 한글 설명' 형식으로 쓴다. 관련된 화면이 없으면 '[유형] #이슈번호 한글 설명'으로 쓴다. 유형은 FEAT, FIX, DESIGN, REFACTOR, TEST, DOCS, SETTING, ADD, CHORE 중 하나다. 예: [FEAT/NAL-3-2] #12 쓰던 일기 자동 저장, [SETTING] #13 .gitignore 보강. develop과 main을 서로 합치는 PR에는 적용하지 않는다."
 
-  # SwiftLint는 팀에서 쓰지 않는다. 기본 규칙이 SwiftFormat 결과와 부딪히지 않게 끈다.
+  # SwiftLint는 팀원이 설정할 예정이다. 그 전에는 기본 규칙으로 지적하지 않게 꺼 두고, .swiftlint.yml이 들어오면 켠다.
   tools:
     swiftlint:
       enabled: false
@@ -47,7 +47,8 @@ reviews:
 
         [리뷰 방식]
         - 계층 위반, 버그, 동시성 문제, 개인정보 노출을 먼저 지적합니다.
-        - 들여쓰기, 줄바꿈, import 순서, 불필요한 self, final 누락, isEmpty 사용은 SwiftFormat이 고치므로 지적하지 않습니다.
+        - 들여쓰기, 줄바꿈, 불필요한 self, final 누락, isEmpty 사용은 SwiftFormat이 고치므로 지적하지 않습니다.
+        - import는 퍼스트파티, 한 줄 띄움, 서드파티 순서이고 각각 알파벳 순입니다. 모두 합쳐 두 개뿐이면 띄우지 않습니다. SwiftFormat이 고치지 않으므로 어긋나면 지적해주세요.
         - `// TODO(미결)`은 아직 정하지 않은 내용을 표시한 것입니다. 구현하라고 지적하지 않습니다.
         - 지금 필요하지 않은 추상화, 모듈 분리, TCA 같은 다른 구조는 제안하지 않습니다.
 
@@ -90,6 +91,7 @@ reviews:
 
         [의존 방향]
         - Repository, DTO, DataSource, APIClient를 직접 사용하면 지적해주세요. 데이터는 UseCase를 거칩니다.
+        - Alamofire, Kingfisher, Lottie, 음성 인식 프레임워크를 직접 import하면 지적해주세요.
         - 다른 Feature의 화면을 직접 만들면 지적해주세요. 클로저로 사실과 ID만 알리고, 이동할 화면은 App이 정합니다.
 
         [View]
@@ -119,6 +121,7 @@ reviews:
 
         - Features의 타입을 사용하면 지적해주세요.
         - DTO를 Data 밖으로 내보내면 지적해주세요. Repository가 Entity로 바꿔 돌려줍니다.
+        - DTO 이름은 RequestDTO 또는 ResponseDTO로 끝냅니다. 예: ChatRequestDTO, ChatResponseDTO
         - Mapper는 DTO의 확장 메서드 toDomain()으로 만듭니다.
         - Repository 구현은 Default, Mock 구현은 Mock을 앞에 붙입니다. 예: DefaultChatRepository, MockChatRepository
         - DataSource 이름은 RemoteDataSource 또는 LocalDataSource로 끝냅니다.
@@ -127,10 +130,12 @@ reviews:
 
     - path: "NoteAlone/NoteAlone/{Core,DesignSystem}/**/*.swift"
       instructions: |
-        Core는 네트워크와 Keychain, DesignSystem은 색상, 폰트, 공통 컴포넌트를 담당합니다.
+        Core는 네트워크, Keychain, 음성 인식을, DesignSystem은 색상, 폰트, 공통 컴포넌트를 담당합니다.
 
         - Features, Domain, Data의 타입을 사용하면 지적해주세요.
         - 네트워크 오류는 APIClient에서 공통 타입으로 모읍니다.
+        - import Alamofire는 Core/Network에서만, 음성 인식 프레임워크는 Core/Speech에서만, import Kingfisher와 Lottie는 DesignSystem에서만 합니다.
+        - 음성은 기기 안에서만 처리합니다. 음성 인식 요청에 requiresOnDeviceRecognition을 켜지 않거나, supportsOnDeviceRecognition이 false일 때 네트워크 인식으로 넘기면 지적해주세요.
 
     - path: "NoteAlone/{Config,NoteAlone.xcodeproj}/**"
       instructions: |
@@ -150,3 +155,5 @@ knowledge_base:
     filePatterns:
       - files: "docs/architecture.md"
         applyTo: "NoteAlone/NoteAlone/**/*.swift"
+      - files: "docs/code-convention.md"
+        applyTo: "NoteAlone/**/*.swift"
