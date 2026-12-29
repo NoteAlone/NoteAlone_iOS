@@ -1,0 +1,59 @@
+name: CI
+
+# develop과 main으로 올린 PR마다 앱이 빌드되는지 확인한다.
+# paths 필터를 넣지 않는다. 필수 검사로 걸면 건너뛴 PR이 "대기 중"으로 남아 병합할 수 없다.
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+# 같은 PR에 다시 푸시하면 앞의 빌드를 멈춘다.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # GitHub ruleset의 필수 검사 이름이다. 바꾸면 ruleset도 함께 바꾼다.
+    name: 앱 빌드
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      # 팀이 쓰는 Xcode 버전과 맞춘다.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - name: 코드 받기
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Xcode 버전 확인
+        run: xcodebuild -version
+
+      # 패키지를 추가하고 Package.resolved를 커밋하면 자동으로 켜진다.
+      - name: Swift 패키지 캐시
+        if: ${{ hashFiles('**/Package.resolved') != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/SourcePackages
+          key: ${{ runner.os }}-${{ runner.arch }}-xcode-27.2-swiftpm-${{ hashFiles('**/Package.resolved') }}
+
+      # Local.xcconfig는 저장소에 없어도 된다. 시뮬레이터용이라 서명도 하지 않는다.
+      - name: Debug 빌드
+        run: |
+          xcodebuild -project NoteAlone/NoteAlone.xcodeproj -scheme NoteAlone \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" \
+            -resultBundlePath "$RUNNER_TEMP/build.xcresult" \
+            -quiet CODE_SIGNING_ALLOWED=NO build
+
+      # 실행 화면의 Artifacts에서 받아 Xcode로 열면 오류 위치를 볼 수 있다.
+      - name: 실패하면 빌드 결과 올리기
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: xcode-results-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/*.xcresult
+          retention-days: 7
