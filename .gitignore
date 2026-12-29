@@ -9,3 +9,24 @@ Local.xcconfig
 *.mobileprovision
 *.ipa
 *.dSYM.zip
+
+# 비밀 값
+.env
+.env.*
+Secrets.xcconfig
+*.p8
+*.pem
+*.key
+
+# 서명
+*.provisionprofile
+*.certSigningRequest
+
+# Xcode 결과물
+*.xcarchive
+*.xcresult
+*.dSYM/
+
+# 개인 AI 도구 설정
+CLAUDE.local.md
+.claude/settings.local.json
