@@ -2,7 +2,7 @@
 
 MVVM + Clean Architecture의 폴더별 책임, 이름 규칙, 기준 코드를 정리한 문서다. 이 구조를 고른 이유는 [결정 기록](decisions/2026-12-27-clean-architecture.md)에 있다.
 
-- 상태: 주희 채택, 다른 iOS 팀원과 합의하기 전
+- 상태: 확정 (2026-12-29 iOS 팀 합의)
 - 확인일: 2026-12-29 (아직 기능 코드가 없어 아래 폴더는 대부분 만들어지지 않았다)
 
 ## 호출 순서
@@ -23,11 +23,41 @@ View → ViewModel → UseCase → Repository(프로토콜)
 | `Features/기능/` | View와 ViewModel만 | 다른 Feature, Repository, DTO |
 | `Domain/` | `Entity/`, `Repository/`(프로토콜), `UseCase/` | SwiftUI, APIClient, DTO, Data |
 | `Data/` | `DTO/`, `Mapper/`, `DataSource/`, `Repository/`(구현), `Mock/` | Features |
-| `Core/` | `Network/`, `Auth/`(Keychain) | Features, Domain, Data |
+| `Core/` | `Network/`, `Auth/`(Keychain), `Speech/`(말을 글로 바꾸기) | Features, Domain, Data |
 | `DesignSystem/` | 색상, 폰트, 공통 컴포넌트 | Features, Domain, Data |
 | `Resources/` | 에셋 | |
 
 모듈을 나누지 않아서 컴파일러가 이 규칙을 잡아 주지 않는다. 코드를 쓰거나 검토할 때 직접 확인한다.
+
+### Features 안의 폴더
+
+탭이 아니라 기능으로 나눈다. 괄호는 화면설계서의 명세 번호다. 화면이 여러 개인 기능은 화면별로 한 번 더 나눈다. 예: `Counseling/Reservation/`
+
+| 폴더 | 화면 |
+|---|---|
+| `Auth/` | 로그인과 가입 (1-1, 1-2), 상담사 로그인 (11-1) |
+| `Chat/` | 글로 대화하기, 말로 입력하기 (2-1, 2-2) |
+| `Diary/` | 일기 초안, 고치기, 저장 (3-1 ~ 3-3), 일기 상세 |
+| `Calendar/` | 캘린더 (4-1, 4-2) |
+| `Counseling/` | 유저의 상담 (6-1 ~ 6-3, 7-1, 7-3, 8-1 ~ 8-3) |
+| `Report/` | 리포트 탭 (보여 줄 화면은 미정) |
+| `My/` | 로그아웃, 탈퇴 (10-3) |
+| `Counselor/` | 상담사가 보는 화면 (11-2 ~ 11-5) |
+
+### 외부 라이브러리와 프레임워크를 import하는 곳
+
+| 대상 | import하는 곳 | 다른 곳에서 쓰는 법 |
+|---|---|---|
+| Alamofire | `Core/Network/` | DataSource가 `APIClient`를 부른다. `AFError`는 `APIClient`에서 공통 오류로 바꾼다 |
+| 음성 인식 프레임워크 | `Core/Speech/` | `DefaultSpeechRepository`가 바로 쓴다. 서버를 부르지 않으므로 DTO와 DataSource는 만들지 않는다. 음성은 기기 안에서만 처리한다 |
+| Kingfisher, Lottie | `DesignSystem/` | 공통 View로 감싸고 `Features/`는 그 View만 쓴다 |
+
+### 파일과 폴더
+
+- 파일 하나에 주요 타입 하나를 두고, 파일 이름은 타입 이름과 같게 한다.
+- Endpoint는 그것을 쓰는 DataSource 옆에 둔다. Mapper 파일 이름은 `DTO 이름+Mapper`다.
+- `UseCase/`와 `DTO/`는 처음에는 나누지 않고, 찾기 불편해지면 기능별 폴더로 나눈다.
+- `Utils`, `Common`, `Helper` 폴더는 만들지 않는다.
 
 ## 앱의 첫 갈래
 
@@ -67,21 +97,23 @@ View → ViewModel → UseCase → Repository(프로토콜)
 
 ## 새 화면을 추가할 때
 
-안쪽(Domain)부터 만들고 화면을 붙인다. 이미 있는 것은 다시 만들지 않고, 필요 없는 단계는 건너뛴다. 예는 채팅(2-1)이다.
+화면(View)을 먼저 짜고, 거기서 상태와 규칙을 안쪽 계층으로 나눈다. 이미 있는 것은 다시 만들지 않고, 필요 없는 단계는 건너뛴다. 예는 채팅(2-1)이다.
 
 | 순서 | 할 일 | 위치 | 예 |
 |---|---|---|---|
 | 1 | 화면설계서에서 상태, 데이터, 필수 예외, [미정]을 확인한다 | Figma | 대화 중, 답을 기다리는 중, 답을 받지 못함 |
-| 2 | 화면에 필요한 모델을 만든다 | `Domain/Entity/` | `ChatMessage`, `ChatReply` |
-| 3 | 데이터를 주고받을 약속을 프로토콜로 정한다 | `Domain/Repository/` | `ChatRepository` |
-| 4 | 읽거나 바꾸는 동작마다 UseCase를 만든다 | `Domain/UseCase/` | `SendMessageUseCase` |
-| 5 | 성공과 실패를 모두 돌려줄 수 있는 Mock을 만들고 `DIContainer`에 연결한다 | `Data/Mock/`, `App/` | `MockChatRepository` |
-| 6 | 화면 상태와 유저의 행동을 처리한다 | `Features/기능/` | `ChatViewModel` |
-| 7 | 상태를 그리고 행동을 ViewModel에 전달한다 | `Features/기능/` | `ChatView` |
+| 2 | 지어낸 값으로 화면을 그린다 | `Features/기능/` | `ChatView` |
+| 3 | View에 있는 상태와 행동을 옮긴다 | `Features/기능/` | `ChatViewModel` |
+| 4 | 화면에 필요한 모델을 만든다 | `Domain/Entity/` | `ChatMessage`, `ChatReply` |
+| 5 | 데이터를 주고받을 약속을 프로토콜로 정한다 | `Domain/Repository/` | `ChatRepository` |
+| 6 | 읽거나 바꾸는 동작마다 UseCase를 만들고, ViewModel이 지어낸 값 대신 부르게 한다 | `Domain/UseCase/` | `SendMessageUseCase` |
+| 7 | 성공과 실패를 모두 돌려줄 수 있는 Mock을 만들고 `DIContainer`에 연결한다 | `Data/Mock/`, `App/` | `MockChatRepository` |
 | 8 | 화면으로 들어오고 나가는 길을 잇는다 | `App/` | 일기 탭의 Router |
 | 9 | 직접 눌러 보며 1번에서 확인한 상태와 예외를 본다 | 시뮬레이터, iPhone | |
 
-서버 API가 정해지면 `DTO → DataSource → Mapper → DefaultRepository`를 만들고 `DIContainer`에서 Mock과 바꾼다. 이때 Domain과 Features를 고쳐야 한다면 3번의 약속이 서버와 맞는지 먼저 살펴본다.
+두 사람이 같이 쓰는 Entity와 Repository 프로토콜은 예외로 먼저 만든다. 목록은 [mvp.md](mvp.md#먼저-맞출-것)에 있다.
+
+서버 API가 정해지면 `DTO → DataSource → Mapper → DefaultRepository`를 만들고 `DIContainer`에서 Mock과 바꾼다. 이때 Domain과 Features를 고쳐야 한다면 5번의 약속이 서버와 맞는지 먼저 살펴본다.
 
 기능별 순서와 완료 기준은 [mvp.md](mvp.md)에 있다.
 
@@ -99,17 +131,19 @@ View → ViewModel → UseCase → Repository(프로토콜)
 - ViewModel은 `@MainActor @Observable final class`로 만든다. 화면이 읽기만 하는 상태는 `private(set)`으로 둔다.
 - 의존성은 생성자로 받는다. 구현체는 `DIContainer`에서만 고른다. 싱글턴으로 우회하지 않는다.
 - DTO는 Data 밖으로 내보내지 않는다. Repository가 Entity로 바꿔 돌려준다.
-- Mock은 `Data/Mock/`에 두고 `#if DEBUG`로 감싼다.
+- Mock은 화면 확인용이다. `Data/Mock/`에 두고 `#if DEBUG`로 감싼다. 테스트에는 Spy를 쓴다. ([테스트 규칙](code-convention.md#테스트))
 - 전송, 저장, 예약 버튼은 처리 중에 다시 눌리지 않게 막는다.
 
 ## 이름
+
+대소문자, 약어, 함수 이름 같은 나머지 규칙은 [code-convention.md](code-convention.md)에 있다.
 
 | 종류 | 형식 | 예 |
 |---|---|---|
 | UseCase | 동사 + 대상 + `UseCase` | `SendMessageUseCase` |
 | Repository | 프로토콜 / 구현 / Mock | `ChatRepository` / `DefaultChatRepository` / `MockChatRepository` |
 | DataSource | 대상 + `RemoteDataSource` / `LocalDataSource` | `ChatRemoteDataSource` / `DiaryDraftLocalDataSource` |
-| DTO | 내용 + `DTO` | `ChatReplyDTO` |
+| DTO | 내용 + `RequestDTO` / `ResponseDTO` | `ChatRequestDTO` / `ChatResponseDTO` |
 | Mapper | DTO의 확장 메서드 | `toDomain()` |
 
 ## 기준 코드
@@ -133,7 +167,7 @@ func send() async {
     isSending = true
     defer { isSending = false }
     do {
-        let reply = try await sendMessage.execute(draft)
+        let reply = try await sendMessageUseCase.execute(draft)
         messages.append(reply.message)
     } catch {
         errorMessage = "메시지를 보내지 못했어요. 다시 시도해 주세요."
