@@ -22,7 +22,6 @@ body:
     attributes:
       label: ✔ To-Do
       description: 세부적으로 적습니다. 1순위 기능의 완료 기준은 docs/mvp.md에 있습니다.
-      value: |
-        - [ ] 
+      placeholder: "- [ ] 할 일을 한 줄에 하나씩 적어 주세요"
     validations:
       required: true
