@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# 코드래빗 리뷰 설정 (팀 합의 전 초안)
+# 구조 규칙의 원본은 docs/architecture.md와 AGENTS.md다. 그 문서를 고치면 여기도 함께 맞춘다.
+
+language: "ko-KR"
+
+tone_instructions: "iOS 엔지니어링 관점에서 깔끔하고 담백한 톤으로 피드백해줘. 친근함은 유지하되, 무엇이 문제이고 어떻게 수정해야 하는지 핵심 위주로 명확하게 짚어줘."
+
+reviews:
+  profile: "assertive"
+  high_level_summary: true
+  poem: false
+  review_status: true
+  changed_files_summary: true
+
+  # 기본 브랜치인 develop은 적지 않아도 리뷰한다. main으로 올린 PR도 리뷰하도록 더한다.
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "^main$"
+
+  pre_merge_checks:
+    title:
+      mode: "warning"
+      requirements: "'유형: 한글 설명' 형식으로 쓴다. 유형은 feat, fix, design, refactor, test, docs, setting 중 하나다. 예: feat: 채팅 입력창 추가"
+
+  # SwiftLint는 팀에서 쓰지 않는다. 기본 규칙이 SwiftFormat 결과와 부딪히지 않게 끈다.
+  tools:
+    swiftlint:
+      enabled: false
+
+  path_filters:
+    - "!**/*.xcassets/**"
+    - "!**/*.png"
+    - "!**/*.jpg"
+    - "!**/*.jpeg"
+    - "!**/*.gif"
+
+  path_instructions:
+    - path: "**/*.swift"
+      instructions: |
+        이 프로젝트는 SwiftUI 기반 iOS 앱입니다. iOS 17 이상을 지원합니다.
+        아키텍처는 MVVM + Clean Architecture이고, 호출 순서는 아래와 같습니다.
+        View → ViewModel → UseCase → Repository(프로토콜) ← DefaultRepository → DataSource → APIClient
+
+        [리뷰 방식]
+        - 계층 위반, 버그, 동시성 문제, 개인정보 노출을 먼저 지적합니다.
+        - 들여쓰기, 줄바꿈, import 순서, 불필요한 self, final 누락, isEmpty 사용은 SwiftFormat이 고치므로 지적하지 않습니다.
+        - `// TODO(미결)`은 아직 정하지 않은 내용을 표시한 것입니다. 구현하라고 지적하지 않습니다.
+        - 지금 필요하지 않은 추상화, 모듈 분리, TCA 같은 다른 구조는 제안하지 않습니다.
+
+        [기술 기준]
+        - 상태 관리는 @Observable, 비동기 작업은 async/await를 사용합니다. ObservableObject나 Combine으로 새 코드를 만들면 지적해주세요.
+        - iOS 17보다 높은 버전의 API를 #available과 대안 없이 쓰면 지적해주세요.
+        - 기본 actor 격리는 MainActor입니다. @unchecked Sendable로 경고만 없앤 코드는 지적해주세요.
+
+        [의존성]
+        - 의존성은 생성자로 받습니다. 싱글턴으로 우회하면 지적해주세요.
+        - 구현체는 DIContainer에서만 고릅니다. 다른 곳에서 Default나 Mock 구현체를 직접 만들면 지적해주세요.
+
+        [개인정보와 보안]
+        - 대화와 일기 내용은 로그로 남기지 않습니다. 오류 로그에 섞여 들어가는 경우도 지적해주세요.
+        - 토큰은 Keychain에만 저장합니다.
+        - AI API 키가 코드에 있거나 앱에서 AI를 직접 호출하면 지적해주세요. AI는 서버에서만 호출합니다.
+        - 예시와 Mock에는 지어낸 문장만 사용합니다.
+
+        [네이밍]
+        - 타입은 UpperCamelCase, 함수, 변수, enum case는 lowerCamelCase를 사용합니다.
+        - 약어는 ID, URL, DTO, API, DI처럼 널리 쓰는 것만 허용합니다. VM, img, btn 대신 ViewModel, image, button처럼 풀어 씁니다.
+
+        [코드 품질]
+        - force unwrap(!), try!, as!는 지양합니다.
+        - 하나의 함수가 너무 많은 역할을 하면 분리를 제안해주세요.
+        - 사용하지 않는 import와 선언을 지적해주세요.
+
+    - path: "NoteAlone/NoteAlone/App/**/*.swift"
+      instructions: |
+        App은 진입점, DIContainer, 로그인 상태에 따른 첫 갈래, 탭, Router를 담당합니다.
+
+        - 로그인 상태를 보고 로그인 전, 유저, 상담사 화면 중 하나만 보여 줍니다.
+        - 로그아웃하면 앞 사람의 화면 상태가 남지 않아야 합니다.
+        - 탭마다 NavigationStack과 Router를 하나씩 둡니다.
+        - 다른 Feature로 가는 이동은 여기서 정합니다. 탭을 옮길 때는 탭과 스택을 함께 바꿉니다.
+
+    - path: "NoteAlone/NoteAlone/Features/**/*.swift"
+      instructions: |
+        Features에는 View와 ViewModel만 둡니다.
+
+        [의존 방향]
+        - Repository, DTO, DataSource, APIClient를 직접 사용하면 지적해주세요. 데이터는 UseCase를 거칩니다.
+        - 다른 Feature의 화면을 직접 만들면 지적해주세요. 클로저로 사실과 ID만 알리고, 이동할 화면은 App이 정합니다.
+
+        [View]
+        - 배치와 애니메이션처럼 어떻게 보일지만 담당합니다. 앱의 규칙이나 데이터 요청이 있으면 지적해주세요.
+
+        [ViewModel]
+        - @MainActor @Observable final class로 만듭니다.
+        - 화면이 읽기만 하는 상태는 private(set)으로 둡니다.
+        - 로딩, 오류 문구, 버튼 활성화 같은 화면 상태를 담당합니다. 앱의 규칙은 UseCase로 옮기도록 제안해주세요.
+        - 전송, 저장, 예약은 처리 중에 다시 실행되지 않게 막아야 합니다.
+        - 실패했을 때 오류를 조용히 넘기거나 유저가 쓴 글을 지우면 지적해주세요.
+
+    - path: "NoteAlone/NoteAlone/Domain/**/*.swift"
+      instructions: |
+        Domain은 Entity, Repository 프로토콜, UseCase를 둡니다.
+
+        - SwiftUI, APIClient, DTO, Data의 타입을 사용하면 지적해주세요.
+        - UseCase는 동작마다 하나씩 struct로 만들고, 공개 메서드는 execute 하나만 둡니다.
+        - UseCase용 프로토콜은 만들지 않습니다. Repository 호출 한 줄뿐인 UseCase도 정상이므로 지적하지 않습니다.
+        - UseCase 이름은 동사 + 대상 + UseCase입니다. 예: SendMessageUseCase
+        - 일기와 대화의 하루는 새벽 4시에 바뀝니다. 이 계산은 Domain의 한곳에만 두고, 현재 시각은 밖에서 받습니다.
+        - 상담 날짜와 시간에는 새벽 4시 기준을 쓰지 않습니다.
+
+    - path: "NoteAlone/NoteAlone/Data/**/*.swift"
+      instructions: |
+        Data는 DTO, Mapper, DataSource, Repository 구현, Mock을 둡니다.
+
+        - Features의 타입을 사용하면 지적해주세요.
+        - DTO를 Data 밖으로 내보내면 지적해주세요. Repository가 Entity로 바꿔 돌려줍니다.
+        - Mapper는 DTO의 확장 메서드 toDomain()으로 만듭니다.
+        - Repository 구현은 Default, Mock 구현은 Mock을 앞에 붙입니다. 예: DefaultChatRepository, MockChatRepository
+        - DataSource 이름은 RemoteDataSource 또는 LocalDataSource로 끝냅니다.
+        - Mock은 Data/Mock에 두고 #if DEBUG로 감쌉니다.
+        - 쓰던 일기를 UserDefaults에 저장하면 지적해주세요. 파일로 저장하고 completeFileProtection을 켜며, 계정별로 나눕니다.
+
+    - path: "NoteAlone/NoteAlone/{Core,DesignSystem}/**/*.swift"
+      instructions: |
+        Core는 네트워크와 Keychain, DesignSystem은 색상, 폰트, 공통 컴포넌트를 담당합니다.
+
+        - Features, Domain, Data의 타입을 사용하면 지적해주세요.
+        - 네트워크 오류는 APIClient에서 공통 타입으로 모읍니다.
+
+    - path: "NoteAlone/{Config,NoteAlone.xcodeproj}/**"
+      instructions: |
+        - 개인의 Team ID나 개발용 Bundle ID가 들어가면 지적해주세요. 개인 값은 커밋하지 않는 Local.xcconfig에만 둡니다.
+        - API 키나 비밀값이 들어가면 지적해주세요.
+        - 쓰지 않는 권한이 추가되면 지적해주세요.
+        - project.xcproj는 Xcode 27의 JSON 형식입니다. project.pbxproj가 없다고 지적하지 않습니다.
+
+    - path: "**/*.md"
+      instructions: |
+        - 문서끼리 또는 문서와 코드가 서로 어긋나는 내용만 지적합니다. 문체와 표현은 지적하지 않습니다.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    # AGENTS.md는 자동으로 읽는다. docs/의 문서는 적용할 경로를 적어야 한다.
+    filePatterns:
+      - files: "docs/architecture.md"
+        applyTo: "NoteAlone/NoteAlone/**/*.swift"
