@@ -3,12 +3,16 @@
 --language-mode 5
 
 --indent 4
---max-width 120
+--max-width 100
 --wrap-arguments before-first
 --wrap-parameters before-first
 
 # 아직 쓰지 않은 매개변수 이름이 _로 바뀌지 않게 한다.
 --strip-unused-args closure-only
+
+# import는 퍼스트파티, 한 줄 띄움, 서드파티 순서로 직접 정리한다. 기본 규칙은 한 덩어리로 섞는다.
+--disable sortImports
+--disable blankLinesBetweenImports
 
 --enable isEmpty
 --enable preferFinalClasses

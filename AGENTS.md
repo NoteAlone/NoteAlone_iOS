@@ -14,10 +14,11 @@ Note Alone은 AI 캐릭터와 나눈 대화를 일기로 정리해 주는 iOS �
 
 | 이런 일을 할 때 | 읽을 문서 |
 |---|---|
-| Swift 코드를 쓰거나 검토할 때, 파일 위치나 이름을 정할 때 | [docs/architecture.md](docs/architecture.md) |
+| 파일 위치, 계층, 타입 이름을 정할 때 | [docs/architecture.md](docs/architecture.md) |
+| Swift 코드나 테스트를 쓰거나 검토할 때 | [docs/code-convention.md](docs/code-convention.md) |
 | 다음에 만들 기능, 완료 기준, 기능끼리 겹치는 곳을 확인할 때 | [docs/mvp.md](docs/mvp.md) (팀 합의 전 제안) |
 | 화면의 동작, 필요한 데이터, 예외를 확인할 때 | [화면설계서 (Figma)](https://www.figma.com/design/Oa4skciOD4OpAx7exRalBL/Wireframe?node-id=219-14967). 열 수 없으면 추측하지 말고 개발자에게 묻는다 |
-| 브랜치, 커밋, PR을 다룰 때 | [docs/git.md](docs/git.md) (팀 합의 전 초안) |
+| 브랜치, 커밋, PR을 다룰 때 | [docs/git.md](docs/git.md) |
 | 이미 정한 구조나 기술을 바꾸자고 제안하기 전, 결정을 기록할 때 | [docs/decisions/](docs/decisions/) |
 | 클론한 뒤 실행, 서명, `Local.xcconfig`를 다룰 때 | [README.md](README.md) |
 
@@ -74,18 +75,24 @@ View → ViewModel → UseCase → Repository(프로토콜)
 ## 4. 기술 기준
 
 - SwiftUI, iOS 17 이상. 더 높은 버전의 API는 `#available`과 대안이 있을 때만 쓴다.
-- `@Observable`, `NavigationStack` + 탭별 Router, `URLSession` + async/await를 쓴다. `ObservableObject`나 Combine으로 새 코드를 만들지 않는다.
+- `@Observable`, `NavigationStack` + 탭별 Router, Alamofire + async/await를 쓴다. `ObservableObject`나 Combine으로 새 코드를 만들지 않는다.
+- 외부 라이브러리는 Alamofire(네트워크), Kingfisher(이미지), Lottie(애니메이션), GoogleSignIn(구글 로그인)을 쓰기로 했다. 프로젝트에 추가됐는지는 먼저 확인한다.
+- 말을 글로 바꾸는 일(STT)은 서버가 아니라 앱에서 `SFSpeechRecognizer`로 한다. 음성은 기기 안에서만 처리한다. `supportsOnDeviceRecognition`을 확인하고 `requiresOnDeviceRecognition`을 켠다. 지원하지 않는 기기라고 네트워크 인식으로 넘기지 않는다.
 - Tuist, 모듈 분리, TCA 같은 다른 구조를 끌어오지 않는다.
 - 기본 actor 격리가 `MainActor`로 설정되어 있다. Domain, Data, Core 타입에서 격리 경고가 나면 원인을 설명하고 `nonisolated`를 검토한다. `@unchecked Sendable`로 경고만 없애지 않는다.
 - 프로젝트 파일은 Xcode 27의 JSON 형식인 `project.xcproj`다. `project.pbxproj`를 찾거나 만들지 않는다. `NoteAlone/NoteAlone/`에 넣은 파일은 타깃에 자동으로 포함되므로 파일 추가 때문에 프로젝트 파일을 고칠 필요가 없다.
 
 ### 확인 방법
-테스트 타깃은 아직 없다. 빌드할 수 있는 환경이면 저장소 루트에서 실행한다.
+단위 테스트는 `NoteAlone/NoteAloneTests/`에 Swift Testing으로 쓴다. 빌드할 수 있는 환경이면 저장소 루트에서 실행한다.
 
 ```bash
 xcodebuild -project NoteAlone/NoteAlone.xcodeproj -scheme NoteAlone \
   -configuration Debug -destination 'generic/platform=iOS Simulator' \
   CODE_SIGNING_ALLOWED=NO build
+
+# 단위 테스트. 시뮬레이터 이름은 설치된 것으로 바꾼다.
+xcodebuild -project NoteAlone/NoteAlone.xcodeproj -scheme NoteAlone \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
 ```
 
 실행하지 못했다면 "빌드로 확인하지 않았다"고 말한다. 화면 동작은 개발자가 확인할 순서를 알려 준다.
@@ -98,9 +105,9 @@ xcodebuild -project NoteAlone/NoteAlone.xcodeproj -scheme NoteAlone \
 - 만들다가 정해야 할 것이 드러나면 질문으로 정리해 준다. 이 단계에서 가장 값진 결과물이다.
 
 ### 미결 (AI가 임의로 정하지 않는다)
-- 다른 iOS 팀원과 앱 구조, 기술 기준, Git 규칙 합의
 - 첫 대표 기능
-- 말을 글로 바꾸는 일을 휴대폰에서 할지 서버에서 할지
+- 기기 안 음성 인식을 지원하지 않는 기기에서 말로 입력하기를 어떻게 보여 줄지 (제안: 마이크 버튼을 숨기고 글로만 대화한다)
+- DataSource의 API 함수 이름
 - [리포트] 탭을 눌렀을 때 보여 줄 화면
 - API 경로와 요청, 응답 형식
 - 위험한 말의 판단 기준과 안내 문구, 연락처
