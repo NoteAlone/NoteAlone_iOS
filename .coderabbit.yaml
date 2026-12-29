@@ -8,7 +8,7 @@ language: "ko-KR"
 tone_instructions: "iOS 엔지니어링 관점에서 깔끔하고 담백한 톤으로 피드백해줘. 친근함은 유지하되, 무엇이 문제이고 어떻게 수정해야 하는지 핵심 위주로 명확하게 짚어줘."
 
 reviews:
-  profile: "assertive"
+  profile: "chill"
   high_level_summary: true
   poem: false
   review_status: true
@@ -24,7 +24,7 @@ reviews:
   pre_merge_checks:
     title:
       mode: "warning"
-      requirements: "'유형: 한글 설명' 형식으로 쓴다. 유형은 feat, fix, design, refactor, test, docs, setting 중 하나다. 예: feat: 채팅 입력창 추가"
+      requirements: "'[유형/NAL-화면번호] #이슈번호 한글 설명' 형식으로 쓴다. 관련된 화면이 없으면 '[유형] #이슈번호 한글 설명'으로 쓴다. 유형은 FEAT, FIX, DESIGN, REFACTOR, TEST, DOCS, SETTING, CHORE 중 하나다. 예: [FEAT/NAL-3-2] #12 쓰던 일기 자동 저장, [SETTING] #13 .gitignore 보강. develop과 main을 서로 합치는 PR에는 적용하지 않는다."
 
   # SwiftLint는 팀에서 쓰지 않는다. 기본 규칙이 SwiftFormat 결과와 부딪히지 않게 끈다.
   tools:
