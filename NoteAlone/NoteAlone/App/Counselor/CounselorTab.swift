@@ -1,3 +1,10 @@
+//
+//  CounselorTab.swift
+//  NoteAlone
+//
+//  Created by h2e on 12/30/26.
+//
+
 enum CounselorTab: CaseIterable {
     case reservation
     case availableTime

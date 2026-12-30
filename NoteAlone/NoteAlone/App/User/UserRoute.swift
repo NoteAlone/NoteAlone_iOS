@@ -1,3 +1,10 @@
+//
+//  UserRoute.swift
+//  NoteAlone
+//
+//  Created by h2e on 12/30/26.
+//
+
 enum UserRoute: Hashable {
     // MARK: - 일기
 

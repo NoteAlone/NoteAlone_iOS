@@ -1,3 +1,10 @@
+//
+//  PlaceholderView.swift
+//  NoteAlone
+//
+//  Created by h2e on 12/30/26.
+//
+
 import SwiftUI
 
 struct PlaceholderView<Actions: View>: View {

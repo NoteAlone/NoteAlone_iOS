@@ -1,3 +1,10 @@
+//
+//  UserTab.swift
+//  NoteAlone
+//
+//  Created by h2e on 12/30/26.
+//
+
 enum UserTab: CaseIterable {
     case diary
     case report
