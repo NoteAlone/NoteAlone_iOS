@@ -26,10 +26,10 @@ reviews:
       mode: "warning"
       requirements: "'[유형/NAL-화면번호] #이슈번호 한글 설명' 형식으로 쓴다. 관련된 화면이 없으면 '[유형] #이슈번호 한글 설명'으로 쓴다. 유형은 FEAT, FIX, DESIGN, REFACTOR, TEST, DOCS, SETTING, ADD, CHORE 중 하나다. 예: [FEAT/NAL-3-2] #12 쓰던 일기 자동 저장, [SETTING] #13 .gitignore 보강. develop과 main을 서로 합치는 PR에는 적용하지 않는다."
 
-  # SwiftLint는 팀원이 설정할 예정이다. 그 전에는 기본 규칙으로 지적하지 않게 꺼 두고, .swiftlint.yml이 들어오면 켠다.
   tools:
     swiftlint:
-      enabled: false
+      enabled: true
+      config_file: "NoteAlone/.swiftlint.yml"
 
   path_filters:
     - "!**/*.xcassets/**"
@@ -48,7 +48,7 @@ reviews:
         [리뷰 방식]
         - 계층 위반, 버그, 동시성 문제, 개인정보 노출을 먼저 지적합니다.
         - 들여쓰기, 줄바꿈, 불필요한 self, final 누락, isEmpty 사용은 SwiftFormat이 고치므로 지적하지 않습니다.
-        - import는 퍼스트파티, 한 줄 띄움, 서드파티 순서이고 각각 알파벳 순입니다. 모두 합쳐 두 개뿐이면 띄우지 않습니다. SwiftFormat이 고치지 않으므로 어긋나면 지적해주세요.
+        - import는 퍼스트파티, 한 줄 띄움, 서드파티 순서이고 각각 알파벳 순입니다. 둘이 섞이면 두 개뿐이어도 한 줄 띄웁니다. SwiftFormat이 고치지 않으므로 어긋나면 지적해주세요.
         - `// TODO(미결)`은 아직 정하지 않은 내용을 표시한 것입니다. 구현하라고 지적하지 않습니다.
         - 지금 필요하지 않은 추상화, 모듈 분리, TCA 같은 다른 구조는 제안하지 않습니다.
 
