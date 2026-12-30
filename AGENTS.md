@@ -126,6 +126,7 @@ xcodebuild -project NoteAlone/NoteAlone.xcodeproj -scheme NoteAlone \
 - 쓰지 않는 권한을 추가하지 않는다. 마이크 권한은 말로 입력하기(2-2)를 만들 때 추가하고, 유저가 마이크 버튼을 누를 때 요청한다.
 - 상담 전화는 상담사 화면의 전화번호 복사까지만 만든다. 앱에서 전화를 걸지 않는다. (109 안내의 [109 전화하기]는 예외)
 - `main`과 `develop`에 직접 푸시하지 않는다.
+- 커밋 메시지와 PR 본문에 `Co-Authored-By`나 "Generated with" 같은 AI 표시를 넣지 않는다.
 
 ## 7. 답하는 방식
 
