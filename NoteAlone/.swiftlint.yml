@@ -53,7 +53,7 @@ custom_rules:
   domain_import:
     name: "Domain Import"
     included: '.*/Domain/.*\.swift'
-    regex: '^\s*import\s+(SwiftUI|Alamofire|Kingfisher|Lottie|GoogleSignIn)\b'
+    regex: '^[ \t]*((@\w+(\([^)]*\))?|public|package|internal|fileprivate|private)\s+)*import\s+((typealias|struct|class|enum|protocol|let|var|func)\s+)?(SwiftUI|Alamofire|Kingfisher|Lottie|GoogleSignIn)\b'
     message: "Domain에서는 SwiftUI와 서드파티를 import하지 않아요."
     severity: warning
 
