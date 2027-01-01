@@ -68,6 +68,27 @@ struct ChatViewModelTests {
         #expect(viewModel.errorMessage == nil)
     }
 
+    @Test func `실패한 글이 남아 있으면 새 글을 보내지 않는다`() async {
+        let repository = SpyChatRepository(result: .failure(SampleError()))
+        let viewModel =
+            ChatViewModel(sendMessageUseCase: SendMessageUseCase(repository: repository))
+
+        viewModel.draft = "첫 번째"
+        await viewModel.send()
+
+        repository.result = .success(reply)
+        viewModel.draft = "두 번째"
+        await viewModel.send()
+
+        #expect(repository.sentTexts == ["첫 번째"])
+        #expect(viewModel.draft == "두 번째")
+
+        await viewModel.retry()
+
+        #expect(repository.sentTexts == ["첫 번째", "첫 번째"])
+        #expect(viewModel.canSend)
+    }
+
     @Test func `위험 신호가 있는 답에는 109 안내가 붙는다`() async {
         let crisisReply = ChatReply(message: reply.message, shouldShowCrisisGuide: true)
         let repository = SpyChatRepository(result: .success(crisisReply))

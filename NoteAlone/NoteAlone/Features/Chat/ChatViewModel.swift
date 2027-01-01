@@ -17,7 +17,7 @@ final class ChatViewModel {
 
     var draft = ""
     var canSend: Bool {
-        !isSending && !trimmedDraft.isEmpty
+        !isSending && unansweredText == nil && !trimmedDraft.isEmpty
     }
 
     var canOrganizeDiary: Bool {
