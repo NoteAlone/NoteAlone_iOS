@@ -10,12 +10,14 @@ import SwiftUI
 struct RootView: View {
     @State private var loginState: LoginState = .loggedOut
 
+    let container: DIContainer
+
     var body: some View {
         switch loginState {
         case .loggedOut:
             loginView
         case .user:
-            UserTabView(onLogout: { loginState = .loggedOut })
+            UserTabView(container: container, onLogout: { loginState = .loggedOut })
         case .counselor:
             CounselorTabView(onLogout: { loginState = .loggedOut })
         }

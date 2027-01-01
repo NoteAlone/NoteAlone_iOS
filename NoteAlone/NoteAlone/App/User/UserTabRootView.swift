@@ -10,16 +10,17 @@ import SwiftUI
 struct UserTabRootView: View {
     let tab: UserTab
     let router: Router<UserRoute>
+    let container: DIContainer
 
     var body: some View {
         switch tab {
         case .diary:
-            PlaceholderView(title: "대화 (2-1)") {
-                Button("일기로 정리하기") { router.push(.diaryDraft) }
-                Button("직접 쓰기") { router.push(.diaryWriting) }
-                Button("더 이야기하기") { router.push(.continuedChat) }
-                Button("캘린더") { router.push(.calendar) }
-            }
+            ChatView(
+                viewModel: container.makeChatViewModel(),
+                onCalendarTap: { router.push(.calendar) },
+                onOrganizeDiaryTap: { router.push(.diaryDraft) },
+                onWriteDiaryTap: { router.push(.diaryWriting) },
+            )
         case .report:
             // TODO(미결): 리포트 탭에 보여 줄 화면
             PlaceholderView(title: "리포트") {}
