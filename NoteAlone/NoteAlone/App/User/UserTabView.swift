@@ -10,6 +10,7 @@ import SwiftUI
 struct UserTabView: View {
     @State private var tabRouter = UserTabRouter()
 
+    let container: DIContainer
     let onLogout: () -> Void
 
     var body: some View {
@@ -26,15 +27,19 @@ struct UserTabView: View {
         @Bindable var router = tabRouter.router(for: tab)
 
         return NavigationStack(path: $router.path) {
-            UserTabRootView(tab: tab, router: router)
-                .navigationDestination(for: UserRoute.self) { route in
-                    UserRouteView(
-                        route: route,
-                        router: router,
-                        tabRouter: tabRouter,
-                        onLogout: onLogout,
-                    )
-                }
+            UserTabRootView(
+                tab: tab,
+                router: router,
+                container: container,
+            )
+            .navigationDestination(for: UserRoute.self) { route in
+                UserRouteView(
+                    route: route,
+                    router: router,
+                    tabRouter: tabRouter,
+                    onLogout: onLogout,
+                )
+            }
         }
     }
 }
