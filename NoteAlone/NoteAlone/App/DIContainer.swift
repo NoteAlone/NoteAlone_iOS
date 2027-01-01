@@ -9,7 +9,7 @@
 final class DIContainer {
     private lazy var chatRepository: any ChatRepository = {
         #if DEBUG
-        MockChatRepository(scenario: .crisisGuide)
+        MockChatRepository(scenario: .reply)
         #else
         // TODO: API 형식이 정해지면 DefaultChatRepository로 바꾸기
         fatalError("ChatRepository 구현이 아직 없음")
