@@ -9,9 +9,11 @@ import SwiftUI
 
 @main
 struct NoteAloneApp: App {
+    private let container = DIContainer()
+
     var body: some Scene {
         WindowGroup {
-            RootView()
+            RootView(container: container)
         }
     }
 }
