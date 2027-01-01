@@ -1,0 +1,70 @@
+# 규칙의 원본은 docs/code-convention.md다. 그 문서를 고치면 여기도 함께 맞춘다.
+# 공백, 빈 줄, final 누락은 SwiftFormat이 고치므로 여기서 검사하지 않는다.
+
+included:
+  - NoteAlone
+
+# 여기에 적은 규칙만 켠다.
+only_rules:
+  - sorted_imports          # import 알파벳 순 (빈 줄로 나눈 묶음마다 따로 검사)
+  - type_name               # 타입 이름
+  - identifier_name         # 변수, 함수 이름
+  - line_length             # 한 줄 100자
+  - multiline_parameters    # 파라미터 3개 이상이면 하나씩 개행
+  - multiline_arguments     # 인자는 모두 한 줄 또는 하나씩 개행
+  - private_swiftui_state   # @State는 private (@FocusState는 아래 custom_rules)
+  - force_unwrapping        # ! 금지
+  - force_cast              # as! 금지
+  - force_try               # try! 금지
+  - custom_rules            # 아래 custom_rules를 켠다
+
+line_length:
+  warning: 100
+  ignores_urls: true
+
+type_name:
+  min_length: 3
+  max_length: 50
+
+identifier_name:
+  min_length: 2
+  excluded:
+    - x
+    - y
+
+multiline_parameters:
+  max_number_of_single_line_parameters: 2
+
+# 금지하기로 한 문법은 빌드를 실패시킨다.
+force_unwrapping:
+  severity: error
+  ignored_literal_argument_functions: []  # 기본값은 URL(string: "...")! 등을 봐준다
+force_cast: error
+force_try:
+  severity: error
+
+custom_rules:
+  no_preview:
+    name: "No Preview"
+    regex: '#Preview\b'
+    message: "#Preview는 확인용으로만 쓰고 올리기 전에 지워 주세요."
+    severity: warning
+
+  domain_import:
+    name: "Domain Import"
+    included: '.*/Domain/.*\.swift'
+    regex: '^[ \t]*((@\w+(\([^)]*\))?|public|package|internal|fileprivate|private)\s+)*import\s+((typealias|struct|class|enum|protocol|let|var|func)\s+)?(SwiftUI|Alamofire|Kingfisher|Lottie|GoogleSignIn)\b'
+    message: "Domain에서는 SwiftUI와 서드파티를 import하지 않아요."
+    severity: warning
+
+  no_observable_object:
+    name: "No ObservableObject"
+    regex: '\bObservableObject\b'
+    message: "ObservableObject 대신 @Observable을 사용해 주세요."
+    severity: warning
+
+  private_focus_state:
+    name: "Private FocusState"
+    regex: '@FocusState\b(?!\.Binding|\s+private\b)'
+    message: "@FocusState는 private으로 선언해 주세요."
+    severity: warning
