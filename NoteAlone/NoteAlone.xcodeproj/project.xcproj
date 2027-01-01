@@ -10,6 +10,15 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/SimplyDanny/SwiftLintPlugins",
+      "version": {
+        "up-to-next-major-version": "0.65.1",
+      },
+    },
+  ],
   "files": [
     { "kind": "folder", "path": "NoteAlone", "target-membership": [ "NoteAlone" ] },
     {
@@ -37,6 +46,9 @@
       "id": "94E1490F30E15A3400FC1356",
       "product": "Products/NoteAlone.app",
       "product-type": "application",
+      "dependencies": [
+        { "kind": "package", "package": "SwiftLintPlugins", "product-name": "SwiftLintBuildToolPlugin", "product-type": "build-tool-plugin" },
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
