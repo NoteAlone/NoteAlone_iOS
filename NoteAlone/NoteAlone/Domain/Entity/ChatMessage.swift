@@ -10,7 +10,7 @@ struct ChatMessage: Identifiable, Equatable, Sendable {
         case user
         case character
     }
-    
+
     let id: String
     let sender: Sender
     let text: String

@@ -12,7 +12,7 @@ final class SpyChatRepository {
     private(set) var sentTexts: [String] = []
     var result: Result<ChatReply, any Error>
     var onSend: (() async -> Void)?
-    
+
     init(result: Result<ChatReply, any Error>) {
         self.result = result
     }
