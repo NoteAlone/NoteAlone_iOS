@@ -142,4 +142,4 @@ Spy를 쓰는 이유: 결과만 보면 버튼을 연속으로 눌렀을 때 요�
 ## 도구
 
 - **SwiftFormat:** 사용한다. 커밋하기 전에 저장소 루트에서 `swiftformat .`을 실행한다. 설정은 `.swiftformat`에 있다. import 순서와 파라미터 3개 이상일 때의 개행은 고쳐 주지 않으므로 직접 맞춘다.
-- **SwiftLint:** 사용한다. 팀원이 설정할 예정이다.
+- **SwiftLint:** 사용한다. 설정은 `NoteAlone/.swiftlint.yml`에 있고 `NoteAlone` 타깃을 빌드할 때 실행된다.
