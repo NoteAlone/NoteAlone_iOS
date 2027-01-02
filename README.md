@@ -1,76 +1,81 @@
 # NoteAlone_iOS
+> 39 SOPT appjam Note Alone iOS
 
-39 SOPT appjam Note Alone iOS
+<br>
 
-AI 캐릭터와 나눈 대화를 일기로 정리해 주는 iOS 앱입니다.
+<img width="1920" height="640" alt="image" src="https://github.com/user-attachments/assets/4426f463-7437-499b-953b-f55bbd9d743d" />
 
-## 필요한 것
+### 혼자 담아둔 말이 상담실의 첫마디가 되도록. Note Alone.
 
-- Xcode 27 이상. 프로젝트 파일이 JSON 형식(`project.xcproj`)이라 이전 버전에서는 열리지 않습니다.
-- 실기기 실행: iOS 17 이상 iPhone과 Apple 계정
+*외로운 날 AI와 나눈 대화를 일기로 남기고, 내가 고른 문장을 상담사와 나눌 수 있는 마음 기록 앱*
 
-## 처음 실행하기
+<br> <br>
 
-### 1. 클론하기
+##  iOS Developer
+| 최주희 | 허다연 |
+| :---: | :---: |
+| `iOS Lead`<br>`Developer` | `iOS Developer` |
+| <img width="150" height="150" alt="image" src="https://github.com/user-attachments/assets/9ee721e6-c970-4a6a-89b1-703a98268949" /> | <img width="150" height="150" alt="image" src="https://github.com/user-attachments/assets/5c9c1d0f-9351-4f1b-b670-e0e95724cead" /> |
 
-```bash
-git clone https://github.com/NoteAlone/NoteAlone_iOS.git
-cd NoteAlone_iOS
-```
+<br>
 
-### 2. `Local.xcconfig` 만들기
+## Libraries
 
-사람마다 값이 달라서 커밋하지 않는 파일입니다. `NoteAlone/Config/Local.xcconfig`를 직접 만들고 아래 두 줄을 넣습니다.
-
-```
-DEV_NAME = 내이름
-DEVELOPMENT_TEAM = 내팀ID
-```
-
-| 값 | 쓰는 곳 | 적는 법 |
+| 라이브러리 | 용도 | 선택 이유 |
 |---|---|---|
-| `DEV_NAME` | 개발용 Bundle ID `com.notealone.app.dev.내이름` | 영문 소문자와 숫자만. 팀원과 겹치지 않게 |
-| `DEVELOPMENT_TEAM` | 실기기 서명 | 10자리 팀 ID. 시뮬레이터만 쓴다면 이 줄은 빼도 됩니다 |
+| Alamofire | 네트워크 | 팀원 모두 사용해 본 경험이 있고, 네트워크 계층을 분리하기 쉽습니다 |
+| Kingfisher | 이미지 | URL 이미지를 불러오고 캐싱하는 처리를 직접 만들지 않아도 됩니다 |
+| Lottie | 애니메이션 | 디자이너가 만든 애니메이션을 JSON 파일로 받아 그대로 재생할 수 있습니다 |
+| SwiftLint | 코드 규칙 검사 | 빌드할 때 규칙에 어긋난 코드를 자동으로 찾아 줍니다 |
 
-이 파일이 없으면 `DEV_NAME`은 `local`이 됩니다. 시뮬레이터에서는 그대로 실행해도 됩니다.
+<br>
 
-<details>
-<summary>팀 ID 찾는 법</summary>
+## Coding Convention
 
-Xcode 설정에서 Apple 계정을 추가하고 Apple Development 인증서를 만든 뒤, 터미널에서 실행합니다.
+- **이름:** 타입은 UpperCamelCase, 함수와 변수는 lowerCamelCase로 씁니다. `VM`, `btn` 같은 약어는 풀어 씁니다.
+- **Bool:** `is`, `has`, `can`, `should`로 시작합니다.
+- **import:** 알파벳 순으로 정렬하고, 내장 프레임워크와 서드파티 사이를 한 줄 띄웁니다.
+- **줄바꿈:** 들여쓰기는 4칸입니다. 한 줄이 100자를 넘거나 파라미터가 3개 이상이면 파라미터마다 줄을 바꿉니다.
+- **클래스:** 상속하지 않으면 `final`을 붙입니다.
+- **접근 제어:** 외부에서 쓰지 않는 프로퍼티와 함수는 `private`으로 둡니다.
+- **옵셔널:** `!`, `as!`, `try!`를 쓰지 않습니다.
+- **포맷:** 커밋하기 전에 `swiftformat .`을 실행합니다.
 
-```bash
-security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject
+<br>
+
+## Git Flow
+
+| 브랜치 | 역할 |
+|---|---|
+| `main` | 심사에 내거나 시연할 버전 |
+| `develop` | 다음 출시를 준비하는 기본 브랜치 |
+| `유형/#이슈번호` | 작업 브랜치. `develop`에서 만듭니다 |
+
+1. 이슈를 만듭니다.
+2. 최신 `develop`에서 작업 브랜치를 만듭니다. 예: `feat/#12`
+3. 작업하고 커밋합니다. 예: `[FEAT] #12 채팅 입력창 추가`
+4. `develop`으로 PR을 올립니다.
+5. 코드래빗 리뷰를 반영하고 팀원의 승인을 받습니다.
+6. Squash and merge로 병합하고 작업 브랜치를 지웁니다.
+
+<br>
+
+## Foldering
+
+MVVM + Clean Architecture를 기준으로 나눕니다.
+
+```
+NoteAlone/NoteAlone/
+├── App/            # 진입점, DIContainer, 탭, Router
+├── Features/       # 기능별 View와 ViewModel
+├── Domain/         # Entity, Repository 프로토콜, UseCase
+├── Data/           # DTO, Mapper, DataSource, Repository 구현, Mock
+├── Core/           # Network, Auth, Speech
+├── DesignSystem/   # 색상, 폰트, 공통 컴포넌트
+└── Resources/      # 에셋
 ```
 
-결과에서 `OU` 뒤의 10자리가 팀 ID입니다. 이름 옆 괄호 안의 값은 팀 ID가 아닙니다. 인증서가 여러 개면 하나만 나오니 `O` 뒤의 팀 이름이 맞는지 확인하세요.
-
-</details>
-
-### 3. 실행하기
-
-1. `NoteAlone/NoteAlone.xcodeproj`를 엽니다.
-2. `NoteAlone` 스킴과 시뮬레이터 또는 iPhone을 고릅니다.
-3. `⌘R`로 실행합니다.
-
-iPhone에서 처음 실행할 때는 기기 설정에서 개발자 모드를 켜야 합니다.
-
-## 코드 포맷
-
-들여쓰기와 줄바꿈은 [SwiftFormat](https://github.com/nicklockwood/SwiftFormat) 0.64.8 이상으로 맞춥니다. 설정은 `.swiftformat`에 있습니다.
-
-```bash
-brew install swiftformat   # 처음 한 번. 버전이 낮으면 brew upgrade swiftformat
-swiftformat .              # 커밋하기 전에 저장소 루트에서 실행
-```
-
-파일을 바꾸지 않고 확인만 하려면 `swiftformat . --lint`를 실행합니다. import 순서는 고쳐 주지 않으므로 [코드 규칙](docs/code-convention.md)에 맞춰 직접 정리합니다.
-
-## 주의할 점
-
-- Xcode의 Signing & Capabilities에서 Team이나 Bundle ID를 바꾸지 마세요. 개인 값이 `project.xcproj`에 저장되고 xcconfig보다 먼저 적용됩니다. 값은 `Local.xcconfig`에서만 바꿉니다.
-- 무료 Personal Team으로 Release를 빌드하지 마세요. Release는 출시용 ID `com.notealone.app`을 씁니다.
-- `Local.xcconfig`, 인증서, 프로파일, API 키는 커밋하지 않습니다.
+<br>
 
 ## 문서
 
